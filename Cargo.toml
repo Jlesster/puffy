@@ -1,0 +1,21 @@
+[package]
+name = "puffy"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+ratatui = "0.26"
+crossterm = "0.28"
+nucleo = "0.5"
+freedesktop-desktop-entry = "0.5"
+walkdir = "2"
+serde = { version = "1.0", features = ["derive"]}
+serde_json = "1.0"
+shellexpand = "3"
+
+[profile.release]
+opt-level = 3
+ltp = true
+codegen-units = 1
+strip = true
+panic = 'abort'
