@@ -11,6 +11,7 @@ use std::time::Duration;
 mod app;
 mod desktop_entry;
 mod fuzzy;
+mod history;
 mod launcher;
 mod styles;
 mod ui;
@@ -104,7 +105,7 @@ fn launch_command(command: &str) -> Result<(), Box<dyn std::error::Error>> {
         .trim()
         .to_string();
 
-    let parts: Vec<&str> = clean_command.split_witespace().collect();
+    let parts: Vec<&str> = clean_command.split_whitespace().collect();
     if parts.is_empty() {
         return Ok(());
     }

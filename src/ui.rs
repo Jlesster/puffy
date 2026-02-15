@@ -10,7 +10,7 @@ use crate::app::App;
 use crate::styles::*;
 
 pub fn render_ui(f: &mut Frame, app: &mut App) {
-    let size = f.area();
+    let size = f.size();
 
     let popup_width = size.width.min(80);
     let popup_height = size.height.min(30);

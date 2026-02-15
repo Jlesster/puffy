@@ -53,7 +53,7 @@ impl App {
         self.update_search();
     }
 
-    pub fn dlete_char(&mut self) {
+    pub fn delete_char(&mut self) {
         self.input_query.pop();
         self.update_search();
     }
