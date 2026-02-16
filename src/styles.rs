@@ -8,7 +8,7 @@ pub const SURFACE: Color = Color::Rgb(49, 50, 68);
 pub const TEXT: Color = Color::Rgb(205, 214, 244);
 
 pub fn border_style() -> Style {
-    Style::default().fg(PRIMARY)
+    Style::default().fg(SECONDARY)
 }
 
 pub fn title_style() -> Style {
@@ -38,7 +38,7 @@ pub fn selected_name_style() -> Style {
 }
 
 pub fn desc_style() -> Style {
-    Style::default().fg(PRIMARY).add_modifier(Modifier::BOLD)
+    Style::default().fg(SUBTEXT).add_modifier(Modifier::BOLD)
 }
 
 pub fn selected_desc_style() -> Style {

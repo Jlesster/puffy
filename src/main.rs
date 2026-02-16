@@ -1,12 +1,13 @@
 use crossterm::{
+    Command,
     event::{self, Event, KeyCode, KeyEvent, KeyModifiers},
     execute,
     terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
 };
 use ratatui::{Terminal, backend::CrosstermBackend};
 use serde::de::Visitor;
-use std::io;
 use std::time::Duration;
+use std::{io, thread::spawn};
 
 mod app;
 mod desktop_entry;
@@ -102,15 +103,20 @@ fn launch_command(command: &str) -> Result<(), Box<dyn std::error::Error>> {
         .replace("%U", "")
         .replace("%f", "")
         .replace("%F", "")
+        .replace("%i", "")
+        .replace("%c", "")
+        .replace("%k", "")
         .trim()
         .to_string();
 
-    let parts: Vec<&str> = clean_command.split_whitespace().collect();
-    if parts.is_empty() {
-        return Ok(());
-    }
+    // Use setsid for proper detachment from terminal session
+    let escaped = clean_command.replace("'", "'\\''");
+    Command::new("setsid")
+        .arg("sh")
+        .arg("-c")
+        .arg(format!("{} >/dev/null 2>&1 &", escaped))
+        .spawn()?;
 
-    Command::new(parts[0]).args(&parts[1..]).spawn()?;
-
+    std::thread::sleep(std::time::Duration::from_millis(100));
     Ok(())
 }

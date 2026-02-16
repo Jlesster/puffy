@@ -1,1 +1,0 @@
-std::convert::From<(ratatui::style::Color, ratatui::style::Color, ratatui::style::Modifier, ratatui::style::Modifier)>

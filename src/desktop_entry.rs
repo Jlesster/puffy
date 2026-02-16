@@ -14,9 +14,20 @@ pub fn parse_desktop_entry(path: &Path) -> Result<AppEntry, Box<dyn Error>> {
     let mut categories = Vec::new();
     let mut no_display = false;
     let mut terminal = false;
+    let mut in_desktop_entry = false;
+    let mut hidden = false;
 
     for line in content.lines() {
         let line = line.trim();
+
+        if line.starts_with('[') {
+            in_desktop_entry = line == "[Desktop Entry]";
+            continue;
+        }
+
+        if !in_desktop_entry {
+            continue;
+        }
 
         if line.is_empty() || line.starts_with('#') {
             continue;
@@ -43,29 +54,28 @@ pub fn parse_desktop_entry(path: &Path) -> Result<AppEntry, Box<dyn Error>> {
                         .map(|s| s.to_string())
                         .collect();
                 }
-                "NoDisplay" => no_display = value == "true",
-                "Terminal" => terminal = value == "true",
+                "NoDisplay" => no_display = value.eq_ignore_ascii_case("true"),
+                "Hidden" => hidden = value.eq_ignore_ascii_case("true"),
+                "Terminal" => terminal = value.eq_ignore_ascii_case("true"),
                 _ => {}
             }
         }
     }
 
-    if no_display {
+    if no_display || hidden {
         return Err("NoDisplay is true".into());
     }
 
     if terminal {
-        let term = std::env::var("TERMINAL")
-            .or_else(|_| std::env::var("TERM"))
-            .unwrap_or_else(|_| "foot".to_string());
-        exec = format!("{} -e {}", term, exec);
+        let term = std::env::var("TERMINAL").unwrap_or_else(|_| "foot".to_string());
+        exec = format!("{} -e sh -c '{}'", term, exec.replace("'", "'\\''"));
     }
 
     Ok(AppEntry {
         name,
-        description,
         exec,
         icon,
         categories,
+        description,
     })
 }
